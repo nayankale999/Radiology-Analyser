@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<!-- saved from url=(0134)file:///Users/nayan/Library/CloudStorage/GoogleDrive-nayan.kale@gmail.com/My%20Drive/VS%20Code/Radiology%20Project/demo/slideshow.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radiology AI - Demo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-primary: #0a0e1a;
+    --bg-card: rgba(255,255,255,0.04);
+    --bg-card-hover: rgba(255,255,255,0.07);
+    --accent: #3b82f6;
+    --accent-glow: rgba(59,130,246,0.3);
+    --accent-secondary: #06b6d4;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --border: rgba(255,255,255,0.06);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .slideshow {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transform: scale(0.97);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+    pointer-events: none;
+    padding: 40px;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  /* Background effects */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bg-glow {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bg-glow-1 { background: var(--accent); top: -200px; right: -100px; }
+  .bg-glow-2 { background: var(--accent-secondary); bottom: -200px; left: -100px; }
+
+  /* ==================== SLIDE 1: Hero ==================== */
+  .slide-hero .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .slide-hero .hero-badge .dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse-dot 2s ease infinite;
+  }
+
+  .slide-hero h1 {
+    font-size: clamp(42px, 5vw, 72px);
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+
+  .slide-hero h1 .gradient {
+    background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .slide-hero .subtitle {
+    font-size: clamp(16px, 2vw, 22px);
+    color: var(--text-secondary);
+    text-align: center;
+    max-width: 600px;
+    line-height: 1.6;
+    font-weight: 300;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+
+  .slide-hero .tech-pills {
+    display: flex;
+    gap: 12px;
+    margin-top: 36px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+
+  .slide-hero .tech-pills span {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* ==================== SLIDE 2: Upload & Analysis Flow ==================== */
+  .slide-flow .flow-container {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .flow-step {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    width: 180px;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .flow-step.highlight {
+    border-color: rgba(59,130,246,0.3);
+    box-shadow: 0 0 30px rgba(59,130,246,0.08);
+  }
+
+  .flow-step .icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .flow-step h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .flow-step p {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .flow-arrow {
+    font-size: 24px;
+    color: var(--text-muted);
+  }
+
+  .slide-flow h2, .slide-ai h2, .slide-report h2, .slide-feedback h2, .slide-security h2 {
+    font-size: clamp(28px, 3.5vw, 44px);
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .slide-section-sub {
+    color: var(--text-secondary);
+    font-size: clamp(14px, 1.5vw, 17px);
+    text-align: center;
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+
+  /* ==================== SLIDE 3: AI Providers ==================== */
+  .providers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 720px;
+    width: 100%;
+  }
+
+  .provider-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .provider-card .provider-icon {
+    font-size: 40px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .provider-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .provider-card .model {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .provider-card p {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .routing-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(168,85,247,0.1);
+    border: 1px solid rgba(168,85,247,0.2);
+    border-radius: 100px;
+    padding: 8px 18px;
+    font-size: 12px;
+    color: var(--purple);
+    font-weight: 500;
+    margin-top: 24px;
+  }
+
+  /* ==================== SLIDE 4: Report ==================== */
+  .report-mockup {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 640px;
+    width: 100%;
+  }
+
+  .report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .report-header .report-title {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .report-header .status-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .status-badge.draft { background: rgba(245,158,11,0.15); color: var(--amber); }
+  .status-badge.approved { background: rgba(34,197,94,0.15); color: var(--green); }
+
+  .report-section {
+    margin-bottom: 18px;
+  }
+
+  .report-section .label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .report-section .value {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .finding-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+
+  .finding-row .severity {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  .severity.moderate { background: rgba(245,158,11,0.15); color: var(--amber); }
+  .severity.mild { background: rgba(34,197,94,0.15); color: var(--green); }
+
+  .finding-row .desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+
+  .finding-row .confidence {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* ==================== SLIDE 5: Feedback Loop ==================== */
+  .feedback-visual {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 800px;
+  }
+
+  .feedback-node {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+    width: 160px;
+  }
+
+  .feedback-node .icon { font-size: 32px; margin-bottom: 10px; display: block; }
+  .feedback-node h3 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .feedback-node p { font-size: 10px; color: var(--text-muted); line-height: 1.4; }
+
+  .feedback-arrow {
+    font-size: 20px;
+    color: var(--accent);
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 32px;
+    margin-top: 36px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-item .stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stat-item .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+  }
+
+  /* ==================== SLIDE 6: Security & Compliance ==================== */
+  .security-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    max-width: 560px;
+    width: 100%;
+  }
+
+  .security-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .security-card .sec-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .security-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .security-card p {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .integration-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .integration-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ==================== Progress bar ==================== */
+  .progress-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+    z-index: 100;
+    transition: width linear;
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  /* Slide indicators */
+  .slide-indicators {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 100;
+  }
+
+  .slide-indicators .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .slide-indicators .dot.active {
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+    width: 24px;
+    border-radius: 4px;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  @keyframes slideStagger {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide.active .stagger-1 { animation: slideStagger 0.5s ease 0.05s both; }
+  .slide.active .stagger-2 { animation: slideStagger 0.5s ease 0.12s both; }
+  .slide.active .stagger-3 { animation: slideStagger 0.5s ease 0.19s both; }
+  .slide.active .stagger-4 { animation: slideStagger 0.5s ease 0.26s both; }
+  .slide.active .stagger-5 { animation: slideStagger 0.5s ease 0.33s both; }
+  .slide.active .stagger-6 { animation: slideStagger 0.5s ease 0.40s both; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .slide { padding: 24px; }
+    .providers-grid { grid-template-columns: 1fr; max-width: 280px; }
+    .security-grid { grid-template-columns: 1fr; }
+    .flow-arrow { display: none; }
+    .flow-step { width: 140px; padding: 20px 16px; }
+    .feedback-arrow { display: none; }
+    .feedback-node { width: 130px; padding: 18px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<div class="slideshow" id="slideshow">
+
+  <!-- SLIDE 1: Hero -->
+  <div class="slide slide-hero" data-duration="4000">
+    <div class="hero-badge stagger-1">
+      <span class="dot"></span>
+      AI-Powered Diagnostics
+    </div>
+    <h1 class="stagger-2">
+      <span class="gradient">Radiology AI</span><br>Analysis Platform
+    </h1>
+    <p class="subtitle stagger-3">
+      Intelligent medical image analysis for hospitals. Upload, analyze, report, and continuously improve with AI-assisted radiology workflows.
+    </p>
+    <div class="tech-pills stagger-4">
+      <span>DICOM / X-Ray / MRI / CT</span>
+      <span>Multi-Provider AI</span>
+      <span>Structured Reports</span>
+      <span>HIPAA Ready</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: Workflow -->
+  <div class="slide slide-flow" data-duration="3500">
+    <h2 class="stagger-1">End-to-End Workflow</h2>
+    <p class="slide-section-sub stagger-2">From image upload to approved report in minutes</p>
+    <div class="flow-container">
+      <div class="flow-step stagger-3">
+        <span class="icon">📤</span>
+        <h3>Upload</h3>
+        <p>DICOM, X-Ray, MRI, CT, Retina scans</p>
+      </div>
+      <span class="flow-arrow stagger-3">➔</span>
+      <div class="flow-step highlight stagger-4">
+        <span class="icon">🧠</span>
+        <h3>AI Analysis</h3>
+        <p>Modality-specific prompts &amp; structured output</p>
+      </div>
+      <span class="flow-arrow stagger-4">➔</span>
+      <div class="flow-step stagger-5">
+        <span class="icon">📋</span>
+        <h3>Report</h3>
+        <p>AI-drafted findings, impressions &amp; recommendations</p>
+      </div>
+      <span class="flow-arrow stagger-5">➔</span>
+      <div class="flow-step stagger-6">
+        <span class="icon">✅</span>
+        <h3>Approve</h3>
+        <p>Doctor review, edit &amp; sign-off with versioning</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: AI Providers -->
+  <div class="slide slide-ai" data-duration="3500">
+    <h2 class="stagger-1">Multi-Provider AI Engine</h2>
+    <p class="slide-section-sub stagger-2">Pluggable architecture with intelligent routing</p>
+    <div class="providers-grid stagger-3">
+      <div class="provider-card">
+        <span class="provider-icon">🟢</span>
+        <h3>OpenAI</h3>
+        <p class="model">GPT-4o</p>
+        <p>High accuracy for urgent &amp; complex cases</p>
+      </div>
+      <div class="provider-card">
+        <span class="provider-icon">🔵</span>
+        <h3>Google Gemini</h3>
+        <p class="model">Gemini 2.0 Flash</p>
+        <p>Fast multimodal analysis at scale</p>
+      </div>
+      <div class="provider-card">
+        <span class="provider-icon">🟣</span>
+        <h3>Ollama</h3>
+        <p class="model">Local Models</p>
+        <p>On-premise, zero-cost, full data privacy</p>
+      </div>
+    </div>
+    <div class="routing-badge stagger-4">
+      ⚡ Smart Routing: priority-based • cost-based • modality-specific
+    </div>
+  </div>
+
+  <!-- SLIDE 4: Report Preview -->
+  <div class="slide slide-report" data-duration="3500">
+    <h2 class="stagger-1">Structured AI Reports</h2>
+    <p class="slide-section-sub stagger-2">Professional radiology reports with confidence scoring</p>
+    <div class="report-mockup stagger-3">
+      <div class="report-header">
+        <span class="report-title">Chest X-Ray — PA View</span>
+        <span class="status-badge approved">Approved</span>
+      </div>
+      <div class="report-section">
+        <div class="label">Impression</div>
+        <div class="value">Right lower lobe opacity suspicious for pneumonia. Mild cardiomegaly. No pneumothorax.</div>
+      </div>
+      <div class="report-section">
+        <div class="label">Findings</div>
+        <div class="finding-row">
+          <span class="severity moderate">Moderate</span>
+          <span class="desc">Right lower lobe consolidation</span>
+          <span class="confidence">94%</span>
+        </div>
+        <div class="finding-row">
+          <span class="severity mild">Mild</span>
+          <span class="desc">Cardiomegaly</span>
+          <span class="confidence">87%</span>
+        </div>
+      </div>
+      <div class="report-section">
+        <div class="label">Recommendation</div>
+        <div class="value">Correlate clinically. Consider follow-up CT chest if symptoms persist.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Feedback Loop -->
+  <div class="slide slide-feedback active" data-duration="3500">
+    <h2 class="stagger-1">Continuous Learning Loop</h2>
+    <p class="slide-section-sub stagger-2">AI that improves with every doctor correction</p>
+    <div class="feedback-visual stagger-3">
+      <div class="feedback-node">
+        <span class="icon">🧠</span>
+        <h3>AI Analyzes</h3>
+        <p>Generates structured findings</p>
+      </div>
+      <span class="feedback-arrow">➔</span>
+      <div class="feedback-node">
+        <span class="icon">👨‍⚕️</span>
+        <h3>Doctor Reviews</h3>
+        <p>Corrects &amp; approves</p>
+      </div>
+      <span class="feedback-arrow">➔</span>
+      <div class="feedback-node">
+        <span class="icon">📊</span>
+        <h3>Feedback Stored</h3>
+        <p>Tracked per modality</p>
+      </div>
+      <span class="feedback-arrow">➔</span>
+      <div class="feedback-node">
+        <span class="icon">🔄</span>
+        <h3>Prompts Improve</h3>
+        <p>Few-shot &amp; fine-tune</p>
+      </div>
+    </div>
+    <div class="stats-row stagger-4">
+      <div class="stat-item">
+        <div class="stat-value">3</div>
+        <div class="stat-label">Feedback Tiers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">5+</div>
+        <div class="stat-label">Modalities</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">24/7</div>
+        <div class="stat-label">Real-Time Alerts</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">JSONL</div>
+        <div class="stat-label">Fine-Tune Export</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Security & Integration -->
+  <div class="slide slide-security" data-duration="3500">
+    <h2 class="stagger-1">Enterprise-Grade Security</h2>
+    <p class="slide-section-sub stagger-2">Built for hospital compliance from day one</p>
+    <div class="security-grid stagger-3">
+      <div class="security-card">
+        <span class="sec-icon">🔒</span>
+        <div>
+          <h3>RBAC Access Control</h3>
+          <p>Admin, Doctor, Technician &amp; Viewer roles with granular permissions</p>
+        </div>
+      </div>
+      <div class="security-card">
+        <span class="sec-icon">📜</span>
+        <div>
+          <h3>Full Audit Trail</h3>
+          <p>Every action logged with user, timestamp &amp; request details</p>
+        </div>
+      </div>
+      <div class="security-card">
+        <span class="sec-icon">🔑</span>
+        <div>
+          <h3>JWT Authentication</h3>
+          <p>Secure token-based auth with refresh rotation</p>
+        </div>
+      </div>
+      <div class="security-card">
+        <span class="sec-icon">🏥</span>
+        <div>
+          <h3>HL7 FHIR Ready</h3>
+          <p>DiagnosticReport integration with hospital EHR systems</p>
+        </div>
+      </div>
+    </div>
+    <div class="integration-row stagger-4">
+      <span class="integration-pill">🐋 Docker Ready</span>
+      <span class="integration-pill">⚡ Async Architecture</span>
+      <span class="integration-pill">📡 WebSocket Alerts</span>
+      <span class="integration-pill">📧 Email Notifications</span>
+    </div>
+  </div>
+</div>
+
+<!-- Progress bar -->
+<div class="progress-bar" id="progressBar" style="transition: width 3500ms linear; width: 100%;"></div>
+
+<!-- Slide indicators -->
+<div class="slide-indicators" id="indicators"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot active"></div><div class="dot"></div></div>
+
+<script>
+(function() {
+  const slides = document.querySelectorAll('.slide');
+  const progressBar = document.getElementById('progressBar');
+  const indicators = document.getElementById('indicators');
+  let current = 0;
+  let timer = null;
+  let startTime = 0;
+
+  // Create indicator dots
+  slides.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => goToSlide(i));
+    indicators.appendChild(dot);
+  });
+
+  function getDuration() {
+    return parseInt(slides[current].dataset.duration) || 3000;
+  }
+
+  function goToSlide(index) {
+    slides[current].classList.remove('active');
+    indicators.children[current].classList.remove('active');
+
+    current = index;
+
+    slides[current].classList.add('active');
+    indicators.children[current].classList.add('active');
+
+    startProgress();
+  }
+
+  function nextSlide() {
+    goToSlide((current + 1) % slides.length);
+  }
+
+  function startProgress() {
+    clearTimeout(timer);
+    const duration = getDuration();
+    startTime = Date.now();
+
+    progressBar.style.transition = 'none';
+    progressBar.style.width = '0%';
+
+    // Force reflow
+    progressBar.offsetWidth;
+
+    progressBar.style.transition = `width ${duration}ms linear`;
+    progressBar.style.width = '100%';
+
+    timer = setTimeout(nextSlide, duration);
+  }
+
+  // Start
+  startProgress();
+
+  // Pause on hover (optional)
+  document.querySelector('.slideshow').addEventListener('mouseenter', () => {
+    clearTimeout(timer);
+    progressBar.style.transition = 'none';
+    const elapsed = Date.now() - startTime;
+    const duration = getDuration();
+    const pct = Math.min((elapsed / duration) * 100, 100);
+    progressBar.style.width = pct + '%';
+  });
+
+  document.querySelector('.slideshow').addEventListener('mouseleave', () => {
+    const elapsed = Date.now() - startTime;
+    const duration = getDuration();
+    const remaining = Math.max(duration - elapsed, 200);
+
+    progressBar.style.transition = `width ${remaining}ms linear`;
+    progressBar.style.width = '100%';
+
+    timer = setTimeout(nextSlide, remaining);
+  });
+})();
+</script>
+
+
+
+</body></html>
